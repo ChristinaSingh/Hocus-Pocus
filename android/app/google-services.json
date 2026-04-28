@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "284040591680",
+    "project_id": "hocus-pocus-5d5a9",
+    "storage_bucket": "hocus-pocus-5d5a9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:284040591680:android:cd3d59ab2e2c466279e2a5",
+        "android_client_info": {
+          "package_name": "com.hocus_pocus.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCBWpCKion-H2ROwohSrNcdn-hirGluH7k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
