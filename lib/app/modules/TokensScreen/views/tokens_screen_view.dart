@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:shimmer/shimmer.dart';
 
@@ -12,6 +13,31 @@ import '../../../data/apis/api_models/token_models.dart';
 import '../../../data/constants/icons_constant.dart';
 import '../../../data/constants/string_constants.dart';
 import '../controllers/tokens_screen_controller.dart';
+
+String _formatCurrencyAmount({required double amount, String? currencyCode}) {
+  final code = (currencyCode == null || currencyCode.trim().isEmpty)
+      ? 'USD'
+      : currencyCode.trim().toUpperCase();
+
+  final locale = Get.locale == null
+      ? null
+      : '${Get.locale!.languageCode}_${Get.locale!.countryCode ?? ''}'
+            .replaceAll(RegExp(r'_$'), '');
+
+  try {
+    return NumberFormat.simpleCurrency(
+      name: code,
+      locale: locale,
+    ).format(amount);
+  } catch (_) {
+    try {
+      return NumberFormat.simpleCurrency(name: code).format(amount);
+    } catch (_) {
+      final decimals = amount % 1 == 0 ? 0 : 2;
+      return '$code ${amount.toStringAsFixed(decimals)}';
+    }
+  }
+}
 
 class TokensScreenView extends GetView<TokensScreenController> {
   const TokensScreenView({super.key});
@@ -53,12 +79,12 @@ class TokensScreenView extends GetView<TokensScreenController> {
 
                   // ── Available Tokens Card ──────────────────────────────
                   Obx(
-                        () => controller.isLoading.value
+                    () => controller.isLoading.value
                         ? _shimmerBox(context, height: 181)
                         : AvailableTokensCard(
-                      tokens: controller.availableTokens.value,
-                      expiresAt: controller.expiresAt.value,
-                    ),
+                            tokens: controller.availableTokens.value,
+                            expiresAt: controller.expiresAt.value,
+                          ),
                   ),
 
                   const SizedBox(height: 28),
@@ -69,13 +95,13 @@ class TokensScreenView extends GetView<TokensScreenController> {
                     const SizedBox(height: 12),
 
                     Obx(
-                          () => controller.isLoading.value
+                      () => controller.isLoading.value
                           ? _shimmerBox(context, height: 141)
                           : WatchAdCard(
-                        onWatch: controller.watchAd,
-                        isWatching: controller.isWatchingAd.value,
-                        isAdLoading: controller.isAdLoading.value,
-                      ),
+                              onWatch: controller.watchAd,
+                              isWatching: controller.isWatchingAd.value,
+                              isAdLoading: controller.isAdLoading.value,
+                            ),
                     ),
 
                     const SizedBox(height: 28),
@@ -90,7 +116,7 @@ class TokensScreenView extends GetView<TokensScreenController> {
                       return Column(
                         children: List.generate(
                           3,
-                              (_) => Padding(
+                          (_) => Padding(
                             padding: const EdgeInsets.only(bottom: 12),
                             child: _shimmerBox(context, height: 96),
                           ),
@@ -100,10 +126,10 @@ class TokensScreenView extends GetView<TokensScreenController> {
                     return Column(
                       children: controller.tokenPackages.map((pack) {
                         return Obx(
-                              () => TokenPackageCard(
+                          () => TokenPackageCard(
                             package: pack,
                             isPurchasing:
-                            controller.purchasingPackageId.value == pack.id,
+                                controller.purchasingPackageId.value == pack.id,
                             isAnyPurchasing: controller.isPurchasing.value,
                             onPurchase: () => controller.purchaseTokens(pack),
                           ),
@@ -254,7 +280,7 @@ class WatchAdCard extends StatelessWidget {
 
   String get _buttonLabel {
     if (isAdLoading) return StringConstants.loadingAd.tr;
-    if (isWatching)  return StringConstants.showingAd.tr;
+    if (isWatching) return StringConstants.showingAd.tr;
     return StringConstants.watchNow.tr;
   }
 
@@ -344,7 +370,9 @@ class WatchAdCard extends StatelessWidget {
                                     fontSize: 10,
                                     fontWeight: FontWeight.w700,
                                     color: _isBusy
-                                        ? const Color(0xffBD00DA).withOpacity(0.5)
+                                        ? const Color(
+                                            0xffBD00DA,
+                                          ).withOpacity(0.5)
                                         : const Color(0xffBD00DA),
                                   ),
                                 ),
@@ -498,43 +526,45 @@ class TokenPackageCard extends StatelessWidget {
                       gradient: LinearGradient(
                         colors: isAnyPurchasing
                             ? [
-                          const Color(0xffBD00DA).withOpacity(0.4),
-                          const Color(0xff9800B5).withOpacity(0.4),
-                        ]
+                                const Color(0xffBD00DA).withOpacity(0.4),
+                                const Color(0xff9800B5).withOpacity(0.4),
+                              ]
                             : [
-                          const Color(0xffBD00DA),
-                          const Color(0xff9800B5),
-                        ],
+                                const Color(0xffBD00DA),
+                                const Color(0xff9800B5),
+                              ],
                       ),
                       borderRadius: BorderRadius.circular(25),
                       boxShadow: isAnyPurchasing
                           ? []
                           : [
-                        BoxShadow(
-                          color:
-                          const Color(0xffBD00DA).withOpacity(0.3),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
+                              BoxShadow(
+                                color: const Color(0xffBD00DA).withOpacity(0.3),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
                     ),
                     child: isPurchasing
                         ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        color: Colors.white,
-                        strokeWidth: 2,
-                      ),
-                    )
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            ),
+                          )
                         : Text(
-                      '\$${package.price?.toStringAsFixed(0)}',
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
+                            _formatCurrencyAmount(
+                              amount: package.price ?? 0,
+                              currencyCode: package.currency,
+                            ),
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
                   ),
                 ),
               ],
@@ -716,7 +746,7 @@ class PaymentSuccessSheetState extends State<PaymentSuccessSheet>
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  '${widget.package.name} • \$${widget.package.price?.toStringAsFixed(0)}',
+                  '${widget.package.name} • ${_formatCurrencyAmount(amount: widget.package.price ?? 0, currencyCode: widget.package.currency)}',
                   style: const TextStyle(fontSize: 14, color: Colors.grey),
                 ),
                 const SizedBox(height: 32),
@@ -791,7 +821,9 @@ class PaymentPendingSheet extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              StringConstants.paymentPendingMsg.trParams({'name': package.name ?? ''}),
+              StringConstants.paymentPendingMsg.trParams({
+                'name': package.name ?? '',
+              }),
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 13,
@@ -835,7 +867,7 @@ class _ParticlePainter extends CustomPainter {
   static final _rng = math.Random(42);
   static final _particles = List.generate(
     20,
-        (_) => [
+    (_) => [
       _rng.nextDouble(),
       _rng.nextDouble(),
       _rng.nextDouble(),

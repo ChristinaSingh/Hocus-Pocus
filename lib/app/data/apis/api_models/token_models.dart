@@ -32,7 +32,7 @@ class CurrentBalance {
 }
 
 class TokenPackage {
-  int? id;          // ✅ was String? — API returns int
+  int? id; // ✅ was String? — API returns int
   String? name;
   int? tokens;
   double? price;
@@ -40,7 +40,7 @@ class TokenPackage {
   bool? popular;
 
   TokenPackage.fromJson(Map<String, dynamic> json) {
-    id = json['id'];          // now correctly parsed as int
+    id = json['id']; // now correctly parsed as int
     name = json['name'];
     tokens = json['tokens'];
     price = (json['price'] as num?)?.toDouble();
@@ -55,6 +55,8 @@ class TokenPurchaseModel {
   String? clientSecret;
   String? paymentIntentId;
   int? amount;
+  String? currency;
+  String? amountDisplay;
   int? tokens;
   String? message;
 
@@ -63,6 +65,8 @@ class TokenPurchaseModel {
     clientSecret = json['client_secret'];
     paymentIntentId = json['payment_intent_id'];
     amount = json['amount'];
+    currency = json['currency'];
+    amountDisplay = json['amount_display'];
     tokens = json['tokens'];
     message = json['message'];
   }

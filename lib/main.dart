@@ -124,5 +124,5 @@ Future<void> main() async {
   );
 
   Stripe.publishableKey =
-      '';
+      'pk_test_51T83HbAcQ162kuL7FWHkoN98i72mA2G48sLlY8ftOqxQJZ3BCpcX6MHJOJWTOdxpJTphdlFC6wMWayR5H0JdsmZ600t4Ixw3yw';
 }
